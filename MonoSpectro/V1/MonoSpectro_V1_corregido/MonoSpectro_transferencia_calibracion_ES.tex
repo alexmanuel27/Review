@@ -1,0 +1,476 @@
+%% ============================================================================
+%%  MonoSpectro — Nota tecnica
+%%  VERSION EN ESPANOL. Gemelo exacto de MonoSpectro_calibration_transfer.tex:
+%%  misma estructura, mismas ecuaciones, mismas figuras, mismas tablas, mismas
+%%  citas y los mismos huecos \pend{}. Solo cambia el idioma.
+%%  Si editas una de las dos versiones, replica el cambio en la otra.
+%%
+%%  Esta version NO se envia: IEEE Sensors Letters publica en ingles.
+%% ============================================================================
+
+\documentclass[journal]{IEEEtran}
+
+\usepackage{newtxtext}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noquoting,es-tabla]{babel}
+\usepackage{siunitx}
+
+\usepackage[
+  colorlinks=true,
+  citecolor=blue,
+  linkcolor=black,
+  urlcolor=blue
+]{hyperref}
+
+\graphicspath{{figures/}}
+
+\newcommand{\pend}[1]{\textcolor{red}{[#1]}}
+\newcommand{\EUR}[1]{\texteuro{}#1}
+
+%% Compatibilidad con IEEE_lsens.cls: bajo IEEEtran, \IEEEauthorrefmark da
+%% simbolos de nota al pie; la plantilla real usa numeros. Y el subject de la
+%% revista no existe fuera de ella.
+\makeatletter
+\@ifclassloaded{IEEEtran}{%
+  % numeros en vez de simbolos de nota al pie
+  \renewcommand{\IEEEauthorrefmark}[1]{\textsuperscript{\normalfont#1}}%
+  % en modo journal estas dos no separan los bloques: aqui si
+  \renewcommand{\IEEEauthorblockN}[1]{#1}%
+  \renewcommand{\IEEEauthorblockA}[1]{\\[4pt]%
+    \begin{minipage}{0.94\textwidth}\centering
+      \normalfont\footnotesize\itshape #1
+    \end{minipage}}%
+}{}
+\makeatother
+\providecommand{\IEEELSENSarticlesubject}[1]{}
+\IEEELSENSarticlesubject{Optical Sensors}
+
+%% Resumen a todo el ancho con abstract grafico (seccion I de la revista).
+%% IEEE_lsens lo hace sola con \begin{abstract}; bajo IEEEtran hace falta
+%% cuted, que es el paquete estandar para material a todo el ancho en un
+%% documento a dos columnas.
+\usepackage{cuted}
+\newlength{\fullw}
+\setlength{\fullw}{\dimexpr2\columnwidth+\columnsep\relax}
+\newif\ifUSINGIEEETRAN
+\makeatletter
+\@ifclassloaded{IEEEtran}{\USINGIEEETRANtrue}{\USINGIEEETRANfalse}
+\makeatother
+
+\begin{document}
+
+\title{Espectrofotometría portátil\\ con una cámara monocroma}
+
+%% ---------------------------------------------------------------------------
+%%  Bloque de autores en la forma que espera la plantilla real de la revista
+%%  (IEEE_lsens.cls): \IEEEauthorblockN con las marcas, \IEEEauthorblockA con
+%%  las afiliaciones, y la correspondencia en \thanks. Al cambiar la clase por
+%%  \documentclass{IEEE_lsens} esto queda ya en su sitio sin tocar nada.
+%% ---------------------------------------------------------------------------
+\author{\IEEEauthorblockN{%
+Alex M. Rivera-Rivera\IEEEauthorrefmark{1,2,3},
+Daniela Martinez-Ortiz\IEEEauthorrefmark{1,3},
+Dayaris Hern\'andez\IEEEauthorrefmark{4},
+Aramis Rivera\IEEEauthorrefmark{4},
+Fran\c{c}ois Quitin\IEEEauthorrefmark{5},
+Denis Terwagne\IEEEauthorrefmark{6,7},
+Stamatios C. Nicolis\IEEEauthorrefmark{8},
+Ernesto Altshuler\IEEEauthorrefmark{1},
+and Alexandre Campo\IEEEauthorrefmark{8}}
+\IEEEauthorblockA{%
+\IEEEauthorrefmark{1}Center for Complex Systems, Physics Faculty, University of Havana, 10400 Havana, Cuba\\
+\IEEEauthorrefmark{2}Innovation Laboratory, Technological University of Havana Jos\'e Antonio Echeverr\'ia (CUJAE), 19390 Havana, Cuba\\
+\IEEEauthorrefmark{3}Facult\'e des Sciences, Universit\'e libre de Bruxelles (ULB), 1050 Brussels, Belgium\\
+\IEEEauthorrefmark{4}Zeolites Engineering Laboratory, Institute of Materials Science and Technology (IMRE), University of Havana, Havana, Cuba\\
+\IEEEauthorrefmark{5}Brussels School of Engineering, Universit\'e libre de Bruxelles, Avenue Franklin Roosevelt 50, 1000 Brussels, Belgium\\
+\IEEEauthorrefmark{6}Frugal Lab, D\'epartement de physique, Facult\'e des Sciences, Universit\'e libre de Bruxelles (ULB), 1050 Brussels, Belgium\\
+\IEEEauthorrefmark{7}Fab Lab ULB, Universit\'e libre de Bruxelles (ULB), 1050 Brussels, Belgium\\
+\IEEEauthorrefmark{8}Unit of Biological and Artificial Self-organizing Systems, Department of Physical Chemistry and Theoretical Biology, Center for Nonlinear Phenomena and Complex Systems, Universit\'e libre de Bruxelles, Bd du Triomphe, 1050 Brussels, Belgium}
+\thanks{Este trabajo contó con el apoyo de ARES (Acad\'emie de Recherche et
+d'Enseignement sup\'erieur, Bélgica) a través del proyecto de monitoreo in situ de la calidad
+del agua en bahías cubanas (\url{https://cubanwaterlab.com}).}
+\thanks{Autor de correspondencia: A. M. Rivera-Rivera (alex.rivera.rivera@ulb.be).}}
+
+\date{}
+\ifUSINGIEEETRAN\IEEEaftertitletext{\vspace{-58pt}}\fi % IEEEtran deja un hueco tras las afiliaciones
+\maketitle
+
+%% Bajo IEEE_lsens basta con abstract + IEEEkeywords: la clase los pone a todo
+%% el ancho ella sola. Bajo IEEEtran se componen dentro de un strip.
+\newcommand{\ABSTEXT}{Los espectrofotómetros basados en cámara cuestan una pequeña fracción
+de un instrumento de laboratorio, pero se muestra con menos frecuencia que concuerden con uno
+en muestras no usadas para calibrarlos. Presentamos SpecToGo, un espectrofotómetro de
+absorbancia portátil y de código abierto para el visible, construido con una cámara
+monocroma de obturador global y una red de difracción de 1000~líneas/mm montada sobre su
+lente; sus componentes, incluido un ordenador de placa única, cuestan unos \EUR{166}. Leído a
+través de la salida procesada de 8~bits de la cámara, reproduce las posiciones y formas de
+las bandas registradas por un espectrofotómetro comercial de laboratorio, pero en una escala
+de absorbancia comprimida. Una corrección de tres coeficientes, cuya forma se deduce de cómo
+la cámara registra la luz (una ganancia que varía linealmente con la longitud de onda y un
+término cuadrático en la absorbancia), se ajustó a nueve disoluciones de colorantes
+alimentarios. En tres colorantes sintéticos no usados en el ajuste, reduce el error
+cuadrático medio (RMSE) frente a la referencia de 0,32 a 0,07 unidades de absorbancia entre
+420 y \SI{780}{\nano\meter}. El coeficiente de determinación ($R^2$) conjunto sube de 0,17 a
+0,96. Las correcciones con seis o más coeficientes se transfieren peor, y una ganancia y un
+desplazamiento independientes en cada longitud de onda dan el peor resultado (RMSE 0,18). Por
+encima de una absorbancia de 0,5, las lecturas corregidas quedan alrededor de un
+\SI{10}{\percent} por debajo. Unos pocos coeficientes con base física pueden así acercar un
+instrumento de cámara de bajo coste a la escala de laboratorio, un paso hacia medidas de
+absorbancia donde no hay un laboratorio a mano. Los diseños de hardware y el firmware están
+disponibles en abierto.}
+\newcommand{\KWTEXT}{Espectroscopía de absorbancia, hardware de código abierto,
+instrumentación de bajo coste, transferencia de calibración, sensor de imagen CMOS.}
+
+\ifUSINGIEEETRAN
+\begin{strip}
+\noindent\parbox[t]{0.63\fullw}{%
+  \footnotesize\textbf{\textit{Abstract}}---\ABSTEXT
+  \par\vspace{6pt}%
+  \textbf{\textit{Index Terms}}---\KWTEXT}%
+\hfill%
+\parbox[t]{0.33\fullw}{\vspace{0pt}%
+  \includegraphics[width=\linewidth]{graphical_abstract.png}}
+\end{strip}
+\else
+\begin{abstract}
+\ABSTEXT
+\end{abstract}
+\begin{IEEEkeywords}
+\KWTEXT
+\end{IEEEkeywords}
+\fi
+
+\section{Introducción}
+
+La espectrofotometría de absorbancia es una medida rutinaria en química, biología y
+vigilancia ambiental, pero los instrumentos de laboratorio son caros, voluminosos y dependen
+de la red eléctrica, así que rara vez salen del laboratorio; las plataformas desatendidas
+como FerryBoxes y boyas fondeadas usan en su lugar sensores in situ específicos
+\cite{part_oil_2021}. Se han construido muchas alternativas de bajo coste y código abierto,
+desde fotómetros y espectrómetros con teléfono
+\cite{pereira_lowcost_2019,grasse_teaching_2016,wilkes_lowcost_2017,mcgonigle_smartphone_2018}
+hasta espectrofotómetros con Raspberry Pi y de doble haz
+\cite{chng_building_2021,feng_opensource_2021} y sensores colorimétricos de urea en leche
+\cite{nandeshwar_portable_2023}; las revisiones recogen muchos más \cite{kovarik_review_2020}.
+
+Se muestra con menos frecuencia que las lecturas de uno de estos instrumentos concuerden
+cuantitativamente con las de uno comercial en muestras no usadas para calibrarlo. Muchas
+validaciones calibran y evalúan con los mismos colorantes
+\cite{grasse_teaching_2016,koohkan_fabrication_2020}. Eso muestra lo bien que un modelo
+reproduce sus datos de calibración, pero no si se sostiene con una química nueva, que es lo
+que importa cuando se combinan lecturas de distintos instrumentos y sitios
+\cite{downs_perspectives_2021}. Hacer comparables las lecturas de distintos instrumentos se
+conoce en química analítica como transferencia de calibración
+\cite{workman_review_2018,feudale_transfer_2002}. La estandarización directa y por tramos
+lleva los espectros de un instrumento a los de otro
+\cite{wang_multivariate_1991,bouveresse_improvement_1996}, y las correcciones de pendiente y
+sesgo lo hacen con muchos menos grados de libertad \cite{workman_review_2018}, pero todas se
+ajustan con patrones de transferencia medidos en ambos instrumentos.
+
+Aquí describimos SpecToGo, un espectrofotómetro portátil y de bajo coste construido en torno a
+una cámara monocroma, y lo comparamos con un instrumento comercial de referencia. Leídas a
+través de la salida procesada de la cámara, sus lecturas difieren de la referencia sobre todo
+por una compresión de la escala de absorbancia. Una corrección de tres coeficientes, cuya
+forma se deduce de cómo la cámara registra la luz (Sección~\ref{sec:correction}), elimina la
+mayor parte de esa compresión en colorantes que no se usaron para ajustarla. Las correcciones
+con más coeficientes, desde las expansiones polinómicas usadas para plataformas basadas en
+cámara en \cite{riverarivera_lowcost_nodate} hasta una ganancia y un desplazamiento
+independientes en cada longitud de onda \cite{wang_multivariate_1991}, se transfieren peor.
+
+\section{El Instrumento}
+\label{sec:instrument}
+
+Todas las piezas de SpecToGo son comerciales o impresas en 3D (Tabla~\ref{tab:specs}). La luz
+de una lámpara halógena de \SI{10}{\watt} (Osram Halostar 64415\,S) atraviesa una cubeta de
+plástico de \SI{10}{\milli\meter} y una rendija de entrada de \SI{0.5}{\milli\meter}. La
+rendija está a \SI{60}{\milli\meter} de la lente sin colimador, lo que acorta el camino
+óptico, y la luz se dispersa con una red de difracción de transmisión de 1000~líneas/mm
+(Edmund Optics \#40-267) pegada al frente de la lente gran angular M12 de serie de la cámara
+(Fig.~\ref{fig:layout}). El detector es una cámara Arducam OV9281 con un sensor monocromo de
+obturador global de 1~Mpíxel. No tiene filtro Bayer ni filtro de corte infrarrojo, de modo que
+cada píxel es una lectura de intensidad sin filtrar. La cámara está inclinada
+\SI{36}{\degree}, el ángulo de difracción de primer orden para \SI{589}{\nano\meter} que
+especifica el fabricante de la red, lo que centra la banda visible en el sensor. Un ordenador
+de placa única Raspberry Pi~4 controla la adquisición, y todo el instrumento va en una carcasa
+opaca impresa en 3D (Fig.~\ref{fig:prototype}).
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.88\columnwidth]{fig1_system_diagram.png}
+\caption{Esquema óptico de SpecToGo desde la rendija de entrada hasta la cámara, con la red, la lente y la cámara mostradas por separado debajo.}
+\label{fig:layout}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.88\columnwidth]{fig1b_instrument.jpg}
+\caption{Prototipo ensamblado de SpecToGo, con las tapas impresas en 3D retiradas.}
+\label{fig:prototype}
+\end{figure}
+
+El sensor se lee a $1280\times720$ a través de la salida procesada de 8~bits de la cadena de
+la cámara, con exposición y ganancia analógica fijadas manualmente y sin sustracción de cuadro
+oscuro. La exposición se ajusta para que la parte más brillante del blanco se acerque a la
+saturación sin alcanzarla. Cada columna de una región de interés definida por el usuario se
+promedia verticalmente, lo que da un valor de intensidad por columna de píxeles, separados unos
+\SI{1.4}{\nano\meter}. La posición del píxel se convierte en longitud de onda con un polinomio
+cuadrático ajustado a los picos de emisión de una lámpara fluorescente
+\cite{gaigalas_procedures_2009}, y la absorbancia se calcula frente a un blanco almacenado como
+
+\begin{equation}
+A = \log_{10}\!\left(I_0/I\right),
+\label{eq:absorbance}
+\end{equation}
+
+\noindent donde $I_0$ es la intensidad del blanco e $I$ la de la muestra a la misma longitud
+de onda. En campo, la Raspberry Pi levanta su propio punto de acceso Wi-Fi e interfaz web, de
+modo que las medidas se hacen desde un teléfono o un portátil.
+
+Tres pruebas caracterizan el propio instrumento (Tabla~\ref{tab:specs}): las líneas de emisión
+de una lámpara de mercurio entre 405 y \SI{578}{\nano\meter}, para el eje de longitudes de onda
+y la resolución; un blanco de agua de \SI{30}{\minute}, para la deriva de la lámpara; y cinco
+lecturas de una preparación de cada uno de tres colorantes alimentarios (lima, rojo y uva),
+reinsertando la cubeta entre lecturas y tomando la absorbancia como la media dentro de
+\SI{5}{\nano\meter} del máximo de la banda, para la repetibilidad (se excluyó una lectura
+guardada con una etiqueta equivocada). La mayor parte de la deriva ocurre en los primeros
+\SI{10}{\minute} tras el encendido, por lo que conviene un calentamiento más largo que los
+\SI{5}{\minute} usados en la Sección~\ref{sec:protocol}. El agua medida frente a un blanco de
+agua tras reinsertar la cubeta da $0,000 \pm 0,002$. Tres preparaciones independientes dan
+desviaciones estándar relativas de 1,3 y \SI{2.7}{\percent} para dos colorantes y de
+\SI{6.6}{\percent} para el tercero, donde domina el tamaño de una sola gota.
+
+\begin{table}[!t]
+\centering
+\caption{Especificaciones de SpecToGo}
+\label{tab:specs}
+\renewcommand{\arraystretch}{1.05}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Rango espectral & \SI{420}{}--\SI{780}{\nano\meter} \\
+Detector & CMOS monocromo, $1280\times720$, 8 bits \\
+Intervalo de muestreo & \SI{1.40}{\nano\meter} (un píxel) \\
+Resolución espectral (FWHM) & 13--\SI{14}{\nano\meter} \\
+Fuente de luz & halógena de \SI{10}{\watt}, \SI{2800}{\kelvin} \\
+Deriva de la lámpara & $\le 0{,}007$ en \SI{30}{\minute} \\
+Repetibilidad (DER) & 0,4--\SI{0.7}{\percent} \\
+Interfaz & Wi-Fi, navegador web \\
+Coste & \EUR{166} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Muestras y Medidas}
+\label{sec:protocol}
+
+El conjunto de calibración estaba formado por nueve disoluciones acuosas, cada una preparada
+diluyendo una gota de un colorante alimentario líquido concentrado en \SI{10}{\milli\liter} de
+agua destilada. Los colorantes procedían de un juego comercial de doce colores (frascos de
+\SI{6}{\milli\liter}; Amazon ASIN B08X6FMHKP); en conjunto reparten la absorbancia por toda la
+banda visible. El fabricante no declara ni la identidad ni la concentración de los colorantes,
+así que nos referimos a ellos por sus nombres comerciales de color. El conjunto de validación
+estaba formado por tres colorantes orgánicos sintéticos, rojo Congo, azul de metileno y
+rodamina B, cada uno disuelto en agua destilada en un matraz aforado de
+\SI{100}{\milli\liter}; el azul de metileno y la rodamina B se han usado también para probar
+un espectrofotómetro con teléfono \cite{koohkan_fabrication_2020}. Como ambos instrumentos
+miden la misma disolución, la comparación no depende de su concentración nominal.
+
+Todas las medidas de referencia se hicieron con un espectrofotómetro UV-Vis de doble haz K LAB
+Optizen Alpha (K LAB, Daejeon, República de Corea; intervalo de
+\SIrange{190}{1100}{\nano\meter}), con cubetas de plástico en ambos instrumentos. Cada espectro
+presentado es la media de diez lecturas consecutivas de una única preparación, tomadas en un
+laboratorio a \SI{27}{\degreeCelsius} y \SI{22}{\percent} de humedad relativa tras un
+calentamiento de \SI{5}{\minute} de la fuente de luz en ambos instrumentos. Cada disolución se
+midió en la referencia en los \SI{10}{\second} siguientes a su medida en SpecToGo. La
+referencia, de doble haz, sigue su blanco de forma continua, mientras que el blanco de agua
+destilada de SpecToGo se volvió a medir, en la misma cubeta, entre muestras. La concordancia se
+cuantifica en los tres colorantes de validación mediante el error cuadrático medio (RMSE)
+frente al espectro de referencia sin suavizar, en una malla común de \SI{1}{\nano\meter} entre
+420 y \SI{780}{\nano\meter} y promediado sobre los colorantes, y mediante el coeficiente de
+determinación $R^2$ calculado sobre todos sus puntos juntos.
+
+\section{Corrección a la Escala de Referencia}
+\label{sec:correction}
+
+Como la Ec.~\eqref{eq:absorbance} es el cociente de dos intensidades registradas por el mismo
+píxel, la respuesta espectral del sensor y la transmisión de la óptica se cancelan y dejan la
+escala de absorbancia intacta. Lo que la altera es todo aquello que haga que la señal
+registrada deje de ser proporcional a la intensidad. Una curva tonal de tipo potencia en la
+salida procesada de la cámara divide todas las absorbancias por un mismo factor
+\cite{burggraaff_standardized_2019}. La luz parásita y el ancho de banda finito comprimen aún
+más las absorbancias altas y varían con la longitud de onda
+\cite{zong_simple_2006,galli_modeling_2001}, igual que una señal oscura no sustraída. Por eso
+SpecToGo lee absorbancias más bajas que la referencia. Corregimos sus lecturas con
+
+\begin{equation}
+\begin{aligned}
+A_\mathrm{ref}(\lambda) &= g(\lambda)\,A_\mathrm{dev}(\lambda) + h\,A_\mathrm{dev}^2(\lambda),\\
+g(\lambda) &= g_0 + g_1\,\frac{\lambda - \SI{600}{\nano\meter}}{\SI{180}{\nano\meter}}.
+\end{aligned}
+\label{eq:response}
+\end{equation}
+
+\noindent El primer término multiplica la lectura de SpecToGo por una ganancia $g(\lambda)$
+que cambia linealmente con la longitud de onda: $g_0$ es la ganancia a \SI{600}{\nano\meter},
+el centro del intervalo de trabajo, y $g_1$ es su variación desde ahí hasta cualquiera de los
+extremos, 420 o \SI{780}{\nano\meter}. El segundo término, $h\,A_\mathrm{dev}^2$, aumenta la
+ganancia a medida que crece la absorbancia. Los tres coeficientes se ajustan por mínimos
+cuadrados sobre todas las longitudes de onda de las nueve muestras de calibración a la vez, y
+dan $g_0 = 2,32$, $g_1 = -1,36$ y $h = 1,94$. La Fig.~\ref{fig:response}a compara $g(\lambda)$
+con la ganancia del ajuste por longitud de onda de la Tabla~\ref{tab:results}, que es ruidosa
+y oscila desde alrededor de 8 en el azul hasta algo por debajo de cero por encima de
+\SI{700}{\nano\meter}; la recta conserva solo su tendencia.
+
+En la Fig.~\ref{fig:response}b, donde cada punto es una muestra de calibración a una longitud
+de onda, los puntos quedan muy por encima de la recta identidad, y cada vez más a medida que
+crece la absorbancia: la referencia lee 2,1 veces el valor de SpecToGo para absorbancias de
+referencia por debajo de 0,5 y 4,9 veces por encima de 2. Ninguna ganancia única puede seguir
+este crecimiento. Las curvas muestran la Ec.~\eqref{eq:response} a cada longitud de onda.
+
+El modelo no tiene desplazamiento. Lejos de las bandas, SpecToGo lee valores ligeramente
+negativos antes de cualquier corrección, de 0,06 a 0,09 por encima de \SI{650}{\nano\meter}
+para dos de los colorantes de validación, la rodamina B y el rojo Congo, en una cantidad que
+cambia de una muestra a otra y que ni la deriva de la lámpara ni el reposicionamiento de la
+cubeta explican (Sección~\ref{sec:instrument}). Una causa plausible, no comprobada aquí, es la
+fluorescencia: la muestra se ilumina con luz blanca y la luz solo se dispersa después de la
+cubeta, de modo que cualquier emisión de la muestra se suma a $I$; la rodamina B es muy
+fluorescente y el rojo Congo débilmente. Fijamos a cero las salidas negativas, lo que elimina
+solo la parte visible de este artefacto. El intervalo de longitudes de onda, la ventana de un
+filtro de Savitzky--Golay de segundo orden \cite{savitzky_smoothing_1964} aplicado solo a los
+espectros de SpecToGo y el uso del recorte se eligieron por validación cruzada dejando uno
+fuera dentro del conjunto de calibración, que seleccionó \SIrange{420}{780}{\nano\meter}, una
+ventana de \SI{25}{\nano\meter} y el recorte para todos los modelos.
+
+El término cuadrático se añadió después de evaluar los colorantes de validación solo con el
+término lineal; la Tabla~\ref{tab:results} da el resultado sin él ($h = 0$). Para comparar, la
+tabla recoge también una ganancia escalar; la corrección de pendiente y sesgo
+\cite{workman_review_2018}, una ganancia y un desplazamiento constantes; casos de bajo grado
+de las expansiones de \cite{riverarivera_lowcost_nodate}, con ganancia y desplazamiento
+polinómicos de grado 1, 2 o 3 en la longitud de onda; y una ganancia y un desplazamiento
+independientes en cada una de las 361 longitudes de onda, como en la estandarización directa
+\cite{wang_multivariate_1991}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.84\columnwidth]{fig2_response_function.png}
+\caption{(a) Ganancia $g(\lambda)$ de la Ec.~\eqref{eq:response} ajustada al conjunto de calibración
+(continua) y ganancia del ajuste por longitud de onda de la Tabla~\ref{tab:results}
+(discontinua). (b) Absorbancia de referencia frente a la de SpecToGo para las nueve muestras de
+calibración a cuatro longitudes de onda, con la Ec.~\eqref{eq:response} a cada longitud de onda
+(curvas) y la recta identidad (punteada).}
+\label{fig:response}
+\end{figure}
+\section{Resultados y Discusión}
+
+Sin corrección, SpecToGo ya sitúa las bandas de absorción cerca de las de la referencia
+(Fig.~\ref{fig:test}): sus máximos quedan a $-6$, $-2$ y $-13$~nm de la referencia para el
+azul de metileno, la rodamina B y el rojo Congo, respectivamente, y a $-5$, 0 y $-9$~nm tras la
+corrección. Lo que difiere es la altura. Sin corregir, los máximos leen 0,24, 0,44 y 0,31,
+frente a 0,51, 1,58 y 1,15 en la referencia, y la mediana del cociente
+$A_\mathrm{ref}/A_\mathrm{dev}$ es 2,3 para absorbancias de referencia por debajo de 0,5 y 3,9
+entre 0,5 y 1,6, de modo que la compresión crece con la absorbancia. La
+Ec.~\eqref{eq:response} reduce el RMSE medio de 0,315 a 0,072 y eleva el $R^2$ conjunto de
+0,17 a 0,96 (Tabla~\ref{tab:results}).
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\columnwidth]{fig4_test_validation.png}
+\caption{Los tres colorantes de validación medidos con SpecToGo, sin corregir (línea continua
+naranja) y corregidos con la Ec.~\eqref{eq:response} (línea continua azul), y registrados por el
+instrumento de referencia (línea discontinua gris). Cada panel indica el RMSE antes y después de
+la corrección. Abajo a la derecha, las tres disoluciones, de izquierda a derecha azul de
+metileno, rodamina B y rojo Congo.}
+\label{fig:test}
+\end{figure}
+
+\begin{table}[!h]
+\centering
+\caption{RMSE del Azul de Metileno (AM), la Rodamina B (RhB) y el Rojo Congo (RC), $R^2$ Agrupado y Número de Coeficientes Ajustados ($N_c$)}
+\label{tab:results}
+\renewcommand{\arraystretch}{1.1}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrccccc@{}}
+\toprule
+& & \multicolumn{4}{c}{RMSE} & \\
+\cmidrule(lr){3-6}
+Corrección & $N_c$ & AM & RhB & RC & Media & $R^2$ \\
+\midrule
+Ninguna & 0 & 0,116 & 0,389 & 0,440 & 0,315 & 0,167 \\
+Ganancia escalar & 1 & 0,103 & 0,064 & 0,133 & 0,100 & 0,924 \\
+Gan. + despl. \cite{workman_review_2018} & 2 & 0,104 & 0,064 & 0,132 & 0,100 & 0,925 \\
+Solo término lineal & 2 & 0,083 & 0,065 & 0,096 & 0,081 & 0,953 \\
+\textbf{Ec.~\eqref{eq:response}} & \textbf{3} & \textbf{0,046} & \textbf{0,061} & \textbf{0,108} & \textbf{0,072} & \textbf{0,959} \\
+Gan. lineal + despl. & 4 & 0,078 & 0,067 & 0,101 & 0,082 & 0,952 \\
+Grado 2 & 6 & 0,127 & 0,115 & 0,120 & 0,120 & 0,899 \\
+Grado 3 & 8 & 0,126 & 0,163 & 0,156 & 0,148 & 0,845 \\
+Por long. de onda & 722 & 0,129 & 0,234 & 0,183 & 0,182 & 0,756 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las correcciones con pocos coeficientes se transfieren mejor que las que tienen muchos
+(Tabla~\ref{tab:results}). Las correcciones de uno a cuatro coeficientes alcanzan RMSE medios
+de 0,072 a 0,100, y la Ec.~\eqref{eq:response} da el menor error y el mayor $R^2$ de todas.
+Sin embargo, las diferencias entre ellas son pequeñas frente a la dispersión entre colorantes,
+y en el rojo Congo el término lineal solo lo hace mejor (0,096 frente a 0,108). Las
+correcciones con seis o más coeficientes lo hacen peor, y el ajuste por longitud de onda, cuyas
+ganancias son ruidosas (Fig.~\ref{fig:response}a), es el peor de todos (RMSE 0,182, $R^2$
+0,76).
+
+El término cuadrático sigue solo parte del crecimiento de la compresión. La mediana del error
+relativo de las lecturas corregidas es del \SI{4}{\percent} para absorbancias de referencia
+por debajo de 0,5, y del \SI{12}{\percent} y el \SI{9}{\percent} por defecto entre 0,5 y 1 y
+entre 1 y 1,6, de modo que las bandas de la rodamina B y del rojo Congo quedan de un 6 a un
+\SI{9}{\percent} por debajo en sus máximos. La compresión a baja absorbancia es coherente con
+la curva tonal, y su crecimiento con la luz parásita, frente a la que la carcasa no tiene ni
+deflectores ni filtro separador de órdenes \cite{zong_simple_2006}. Los desplazamientos de los
+máximos combinan errores del eje de longitudes de onda con la distorsión de las bandas causada
+por el ancho de banda finito. Alinear los máximos corregidos con la referencia solo baja el
+RMSE medio de 0,072 a 0,065, así que la mayor parte del error restante está en las amplitudes
+de las bandas y no en sus posiciones. Sin filtro separador de órdenes, la luz de segundo orden
+de 380--\SI{390}{\nano\meter} llega además al primer orden cerca de
+760--\SI{780}{\nano\meter}, y por encima de \SI{700}{\nano\meter} la red trabaja fuera de su
+intervalo especificado.
+
+La corrección está pensada para instrumentos que, como este, se leen a través de la salida
+procesada de la cámara. Donde la salida en bruto del sensor es accesible, leerla con
+sustracción de cuadro oscuro elimina la curva tonal \cite{burggraaff_standardized_2019} y es
+la alternativa directa; deflectores, un filtro separador de órdenes y una fuente con más
+emisión en el azul abordarían entonces la compresión restante.
+
+\section{Conclusión}
+
+A una fracción del coste de un espectrofotómetro de sobremesa, SpecToGo reproduce sus
+posiciones y formas de banda, y tres coeficientes ajustados con nueve muestras de calibración
+acercan sus lecturas de absorbancia a la escala de referencia: en tres colorantes no usados en
+el ajuste, el RMSE medio baja de 0,32 a 0,07. Como la forma de la corrección se deduce de cómo
+la cámara registra la luz, puede volver a ajustarse para otros instrumentos basados en cámara
+leídos a través de su salida procesada, lo que queda por comprobar; aquí, las correcciones con
+muchos más coeficientes no se trasladaron a una química nueva. Las pruebas de campo son el
+siguiente paso.
+
+\section*{Agradecimientos}
+Los autores usaron Claude (Anthropic) para la corrección lingüística del manuscrito y asumen
+toda la responsabilidad por su contenido.
+
+\section*{Disponibilidad de Datos y Código}
+Los diseños 3D de la carcasa y el firmware del instrumento de esta nota están
+disponibles como material suplementario en \url{https://gitlab.com/fablab-ulb/projects/cuban-water-lab/monospectro}
+bajo licencia MIT.
+
+\bibliographystyle{IEEEtran}
+\bibliography{biblio}
+
+\end{document}

@@ -1,0 +1,471 @@
+%% ============================================================================
+%%  MonoSpectro — Technical Letter
+%%  Target venue: IEEE Sensors Letters (4 pages max, >=1 column of references)
+%%
+%%  Para el envio real: sustituir la linea \documentclass por
+%%      \documentclass{IEEE_lsens}
+%%  y anadir \markboth y \IEEEpubid segun su plantilla.
+%%
+%%  \pend{...} marca lo que falta por rellenar. Sale en rojo.
+%%  Para ocultarlo todo de golpe: \renewcommand{\pend}[1]{}
+%% ============================================================================
+
+\documentclass[journal]{IEEEtran}
+
+\usepackage{newtxtext}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{siunitx}
+
+\usepackage[
+  colorlinks=true,
+  citecolor=blue,
+  linkcolor=black,
+  urlcolor=blue
+]{hyperref}
+
+\graphicspath{{figures/}}
+
+\newcommand{\pend}[1]{\textcolor{red}{[#1]}}
+\newcommand{\EUR}[1]{\texteuro{}#1}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+%% Compatibilidad con IEEE_lsens.cls: bajo IEEEtran, \IEEEauthorrefmark da
+%% simbolos de nota al pie; la plantilla real usa numeros. Y el subject de la
+%% revista no existe fuera de ella.
+\makeatletter
+\@ifclassloaded{IEEEtran}{%
+  % numeros en vez de simbolos de nota al pie
+  \renewcommand{\IEEEauthorrefmark}[1]{\textsuperscript{\normalfont#1}}%
+  % en modo journal estas dos no separan los bloques: aqui si
+  \renewcommand{\IEEEauthorblockN}[1]{#1}%
+  \renewcommand{\IEEEauthorblockA}[1]{\\[4pt]%
+    \begin{minipage}{0.94\textwidth}\centering
+      \normalfont\footnotesize\itshape #1
+    \end{minipage}}%
+}{}
+\makeatother
+\providecommand{\IEEELSENSarticlesubject}[1]{}
+\IEEELSENSarticlesubject{Optical Sensors}
+
+%% Resumen a todo el ancho con abstract grafico (seccion I de la revista).
+%% IEEE_lsens lo hace sola con \begin{abstract}; bajo IEEEtran hace falta
+%% cuted, que es el paquete estandar para material a todo el ancho en un
+%% documento a dos columnas.
+\usepackage{cuted}
+\newlength{\fullw}
+\setlength{\fullw}{\dimexpr2\columnwidth+\columnsep\relax}
+\newif\ifUSINGIEEETRAN
+\makeatletter
+\@ifclassloaded{IEEEtran}{\USINGIEEETRANtrue}{\USINGIEEETRANfalse}
+\makeatother
+
+\begin{document}
+
+\title{Portable Spectrophotometry\\ Using a Monochrome Camera}
+
+%% ---------------------------------------------------------------------------
+%%  Bloque de autores en la forma que espera la plantilla real de la revista
+%%  (IEEE_lsens.cls): \IEEEauthorblockN con las marcas, \IEEEauthorblockA con
+%%  las afiliaciones, y la correspondencia en \thanks. Al cambiar la clase por
+%%  \documentclass{IEEE_lsens} esto queda ya en su sitio sin tocar nada.
+%% ---------------------------------------------------------------------------
+\author{\IEEEauthorblockN{%
+Alex M. Rivera-Rivera\IEEEauthorrefmark{1,2,3},
+Daniela Martinez-Ortiz\IEEEauthorrefmark{1,3},
+Dayaris Hern\'andez\IEEEauthorrefmark{4},
+Aramis Rivera\IEEEauthorrefmark{4},
+Fran\c{c}ois Quitin\IEEEauthorrefmark{5},
+Denis Terwagne\IEEEauthorrefmark{6,7},
+Stamatios C. Nicolis\IEEEauthorrefmark{8},
+Ernesto Altshuler\IEEEauthorrefmark{1},
+and Alexandre Campo\IEEEauthorrefmark{8}}
+\IEEEauthorblockA{%
+\IEEEauthorrefmark{1}Center for Complex Systems, Physics Faculty, University of Havana, 10400 Havana, Cuba\\
+\IEEEauthorrefmark{2}Innovation Laboratory, Technological University of Havana Jos\'e Antonio Echeverr\'ia (CUJAE), 19390 Havana, Cuba\\
+\IEEEauthorrefmark{3}Facult\'e des Sciences, Universit\'e libre de Bruxelles (ULB), 1050 Brussels, Belgium\\
+\IEEEauthorrefmark{4}Zeolites Engineering Laboratory, Institute of Materials Science and Technology (IMRE), University of Havana, Havana, Cuba\\
+\IEEEauthorrefmark{5}Brussels School of Engineering, Universit\'e libre de Bruxelles, Avenue Franklin Roosevelt 50, 1000 Brussels, Belgium\\
+\IEEEauthorrefmark{6}Frugal Lab, D\'epartement de physique, Facult\'e des Sciences, Universit\'e libre de Bruxelles (ULB), 1050 Brussels, Belgium\\
+\IEEEauthorrefmark{7}Fab Lab ULB, Universit\'e libre de Bruxelles (ULB), 1050 Brussels, Belgium\\
+\IEEEauthorrefmark{8}Unit of Biological and Artificial Self-organizing Systems, Department of Physical Chemistry and Theoretical Biology, Center for Nonlinear Phenomena and Complex Systems, Universit\'e libre de Bruxelles, Bd du Triomphe, 1050 Brussels, Belgium}
+\thanks{This work was supported by ARES (Acad\'emie de Recherche et d'Enseignement
+sup\'erieur, Belgium) through the project In situ monitoring of water quality in Cuban bays (\url{https://cubanwaterlab.com}).}
+\thanks{Corresponding author: A. M. Rivera-Rivera (alex.rivera.rivera@ulb.be).}}
+
+\date{}
+\ifUSINGIEEETRAN\IEEEaftertitletext{\vspace{-58pt}}\fi % IEEEtran deja un hueco tras las afiliaciones
+\maketitle
+
+%% Bajo IEEE_lsens basta con abstract + IEEEkeywords: la clase los pone a todo
+%% el ancho ella sola. Bajo IEEEtran se componen dentro de un strip.
+\newcommand{\ABSTEXT}{Camera-based spectrophotometers cost a small fraction of a
+laboratory instrument, but their agreement with one on samples not used for calibration is
+less often shown. We present SpecToGo, an open-source, portable absorbance
+spectrophotometer for the visible range, built from a monochrome global-shutter camera with
+a 1000~lines/mm diffraction grating mounted on its lens; its components, including a
+single-board computer, cost about \EUR{166}. Read through the processed 8-bit camera
+output, it reproduces the band positions and shapes recorded by a commercial laboratory
+spectrophotometer, but on a compressed absorbance scale. A correction with three
+coefficients, whose form follows from how the camera records light (a gain that varies
+linearly with wavelength and a term quadratic in absorbance), was fitted to nine
+food-coloring solutions. On three synthetic dyes not used in the fit, it lowers the
+root-mean-square error (RMSE) against the reference from 0.32 to 0.07 absorbance units over
+\SIrange{420}{780}{\nano\meter}. The pooled coefficient of determination ($R^2$) rises
+from 0.17 to 0.96. Corrections with six or more coefficients transfer less well, and an
+independent gain and offset at each wavelength does worst (RMSE 0.18). Above an absorbance
+of 0.5, the corrected readings remain about \SI{10}{\percent} low. A few physically
+motivated coefficients can thus bring a low-cost camera instrument close to a laboratory
+scale, a step toward absorbance measurements where no laboratory is at hand. Hardware
+designs and firmware are openly available.}
+\newcommand{\KWTEXT}{Absorbance spectroscopy, open-source hardware, low-cost
+instrumentation, calibration transfer, CMOS image sensor.}
+
+\ifUSINGIEEETRAN
+\begin{strip}
+\noindent\parbox[t]{0.63\fullw}{%
+  \footnotesize\textbf{\textit{Abstract}}---\ABSTEXT
+  \par\vspace{6pt}%
+  \textbf{\textit{Index Terms}}---\KWTEXT}%
+\hfill%
+\parbox[t]{0.33\fullw}{\vspace{0pt}%
+  \includegraphics[width=\linewidth]{graphical_abstract.png}}
+\end{strip}
+\else
+\begin{abstract}
+\ABSTEXT
+\end{abstract}
+\begin{IEEEkeywords}
+\KWTEXT
+\end{IEEEkeywords}
+\fi
+
+\section{Introduction}
+
+Absorbance spectrophotometry is a routine measurement in chemistry, biology and
+environmental monitoring, but laboratory instruments are costly, bulky and mains-powered,
+so they seldom leave the laboratory; unattended platforms such as FerryBoxes and moored
+buoys rely on dedicated in situ sensors instead \cite{part_oil_2021}. Many low-cost and
+open-source alternatives have been built, from smartphone photometers and spectrometers
+\cite{pereira_lowcost_2019,grasse_teaching_2016,wilkes_lowcost_2017,mcgonigle_smartphone_2018}
+to Raspberry Pi and dual-beam spectrophotometers
+\cite{chng_building_2021,feng_opensource_2021} and colorimetric sensors for urea in milk
+\cite{nandeshwar_portable_2023}; reviews survey many more \cite{kovarik_review_2020}.
+
+Less often shown is that the readings of such an instrument agree quantitatively with
+those of a commercial one on samples not used to calibrate it. Many validations calibrate
+and evaluate with the same dyes \cite{grasse_teaching_2016,koohkan_fabrication_2020}.
+This shows how well a model reproduces its calibration data, but not whether it holds for
+new chemistry, which is what matters when readings from different instruments and sites
+are pooled \cite{downs_perspectives_2021}. Making the readings of different instruments
+comparable is known in analytical chemistry as calibration transfer
+\cite{workman_review_2018,feudale_transfer_2002}. Direct and
+piecewise standardization map the spectra of one instrument onto those of another
+\cite{wang_multivariate_1991,bouveresse_improvement_1996}, and slope-and-bias corrections
+do so with far fewer degrees of freedom \cite{workman_review_2018}, but all are fitted on
+transfer standards measured on both instruments.
+
+Here we describe SpecToGo, a low-cost, portable spectrophotometer built around a
+monochrome camera, and compare it with a commercial reference instrument. Read through the
+processed camera output, its readings differ from the reference mainly by a compression of
+the absorbance scale. A correction with three coefficients, whose form follows from how
+the camera records light (Section~\ref{sec:correction}), removes most of this compression
+on dyes that were not used to fit it. Corrections with more coefficients, from the
+polynomial expansions used for camera-based platforms in \cite{riverarivera_lowcost_nodate}
+to an independent gain and offset at every wavelength \cite{wang_multivariate_1991},
+transfer less well.
+
+\section{The Instrument}
+\label{sec:instrument}
+
+Every part of SpecToGo is off the shelf or 3D printed (Table~\ref{tab:specs}). Light from a \SI{10}{\watt} halogen lamp (Osram
+Halostar 64415\,S) passes through a \SI{10}{\milli\meter} plastic cuvette and a
+\SI{0.5}{\milli\meter} entrance slit. The slit sits \SI{60}{\milli\meter} from the lens
+with no collimator, which keeps the optical path short, and the light is dispersed by a
+1000~lines/mm transmission diffraction grating (Edmund Optics \#40-267) bonded to the
+front of the camera's stock wide-angle M12 lens (Fig.~\ref{fig:layout}). The detector is
+an Arducam OV9281 camera with a 1-Mpixel monochrome global-shutter sensor. It has neither a Bayer
+filter nor an infrared-cut filter, so every pixel is an unfiltered intensity reading. The camera is tilted by \SI{36}{\degree}, the first-order
+diffraction angle for \SI{589}{\nano\meter} specified by the grating manufacturer, which
+centers the visible band on the sensor. A Raspberry Pi~4 single-board computer controls acquisition,
+and the whole instrument sits in an opaque 3D-printed enclosure
+(Fig.~\ref{fig:prototype}).
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.88\columnwidth]{fig1_system_diagram.png}
+\caption{Optical layout of SpecToGo from the entrance slit to the camera, with the grating, lens and camera shown separately below.}
+\label{fig:layout}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.88\columnwidth]{fig1b_instrument.jpg}
+\caption{Assembled SpecToGo prototype, with its 3D-printed covers removed.}
+\label{fig:prototype}
+\end{figure}
+
+The sensor is read at $1280\times720$ through the processed 8-bit output of the camera
+pipeline, with exposure and analog gain fixed manually and no dark-frame
+subtraction. The exposure is set so that the brightest part of
+the blank approaches saturation without reaching it. Each column of a user-defined region
+of interest is averaged vertically, giving one intensity value per pixel column, about
+\SI{1.4}{\nano\meter} apart. Pixel position is mapped to wavelength by a quadratic
+polynomial fitted to the emission peaks of a fluorescent lamp
+\cite{gaigalas_procedures_2009}, and absorbance is computed against a stored blank as
+
+\begin{equation}
+A = \log_{10}\!\left(I_0/I\right),
+\label{eq:absorbance}
+\end{equation}
+
+\noindent where $I_0$ is the blank intensity and $I$ the sample intensity at the same
+wavelength. In the field, the Raspberry Pi serves its own Wi-Fi access point and web
+interface, so measurements are made from a phone or laptop.
+
+Three tests characterize the instrument itself (Table~\ref{tab:specs}): the emission lines
+of a mercury lamp between 405 and \SI{578}{\nano\meter}, for the wavelength axis and
+resolution; a \SI{30}{\minute} water blank, for lamp drift; and five readings of one
+preparation of each of three food colorings (lime, red and grape), with the cuvette
+reinserted between readings and absorbance taken as the mean within \SI{5}{\nano\meter} of
+the band maximum, for repeatability (one reading, saved under the wrong label, was
+excluded). Most of the drift occurs within \SI{10}{\minute} of switching on, so a warm-up
+longer than the \SI{5}{\minute} used in Section~\ref{sec:protocol} is advisable. Water measured against a
+water blank after reinserting the cuvette reads $0.000 \pm 0.002$. Three independent
+preparations give relative standard deviations of 1.3 and \SI{2.7}{\percent} for two
+colorings and \SI{6.6}{\percent} for the third, where the size of a single drop dominates.
+
+\begin{table}[!t]
+\centering
+\caption{SpecToGo Specifications}
+\label{tab:specs}
+\renewcommand{\arraystretch}{1.05}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Spectral range & \SIrange{420}{780}{\nano\meter} \\
+Detector & Monochrome CMOS, $1280\times720$, 8-bit \\
+Sampling interval & \SI{1.40}{\nano\meter} (one pixel) \\
+Spectral resolution (FWHM) & 13--\SI{14}{\nano\meter} \\
+Light source & \SI{10}{\watt} halogen, \SI{2800}{\kelvin} \\
+Lamp drift & $\le 0.007$ in \SI{30}{\minute} \\
+Repeatability (RSD) & 0.4--\SI{0.7}{\percent} \\
+Interface & Wi-Fi, web browser \\
+Cost & \EUR{166} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Samples and Measurements}
+\label{sec:protocol}
+
+The calibration set comprised nine aqueous solutions, each made by diluting one drop of a
+concentrated liquid food coloring in \SI{10}{\milli\liter} of distilled water. The
+colorings came from a commercial twelve-color set (\SI{6}{\milli\liter} bottles; Amazon
+ASIN B08X6FMHKP); together they spread absorbance across the visible band. The
+manufacturer discloses neither the identity nor the concentration of the colorants, so we
+refer to them by their commercial color names. The validation set comprised three
+synthetic organic dyes, Congo red, methylene blue and rhodamine B, each dissolved in
+distilled water in a \SI{100}{\milli\liter} volumetric flask; methylene blue and
+rhodamine B have also been used to test a smartphone spectrophotometer
+\cite{koohkan_fabrication_2020}.
+Because both instruments measure the same solution, the comparison does not depend on its
+nominal concentration.
+
+All reference measurements were made on a K LAB Optizen Alpha double-beam UV-Vis
+spectrophotometer (K LAB, Daejeon, Republic of Korea; wavelength range
+\SIrange{190}{1100}{\nano\meter}), with plastic cuvettes on both instruments. Each
+reported spectrum is the mean of ten consecutive readings of a single preparation, taken
+in a laboratory at \SI{27}{\degreeCelsius} and \SI{22}{\percent} relative humidity after a
+\SI{5}{\minute} warm-up of the light source on both instruments. Each solution was measured
+on the reference within \SI{10}{\second} of its measurement on SpecToGo. The double-beam
+reference tracks its blank continuously, whereas SpecToGo's distilled-water blank was
+remeasured, in the same cuvette, between samples. Agreement is
+quantified on the three validation dyes by the root-mean-square error (RMSE) against the
+unsmoothed reference spectrum, on a common \SI{1}{\nano\meter} grid over
+\SIrange{420}{780}{\nano\meter} and averaged over the dyes, and by the coefficient of
+determination $R^2$ pooled over all their points.
+
+\section{Correction to the Reference Scale}
+\label{sec:correction}
+
+Because Eq.~\eqref{eq:absorbance} is the ratio of two intensities recorded by the same
+pixel, the spectral response of the sensor and the transmission of the optics cancel and
+leave the absorbance scale unchanged. What changes it is anything that makes the recorded
+signal depart from proportionality to intensity. A power-law tone curve in the processed
+camera output divides every absorbance by the same factor
+\cite{burggraaff_standardized_2019}. Stray light and the finite bandwidth compress high
+absorbances further and vary with wavelength
+\cite{zong_simple_2006,galli_modeling_2001}, as does a dark signal that
+is not subtracted. SpecToGo therefore reads lower absorbances than the reference. We
+correct its readings with
+
+\begin{equation}
+\begin{aligned}
+A_\mathrm{ref}(\lambda) &= g(\lambda)\,A_\mathrm{dev}(\lambda) + h\,A_\mathrm{dev}^2(\lambda),\\
+g(\lambda) &= g_0 + g_1\,\frac{\lambda - \SI{600}{\nano\meter}}{\SI{180}{\nano\meter}}.
+\end{aligned}
+\label{eq:response}
+\end{equation}
+
+\noindent The first term multiplies SpecToGo's reading by a gain $g(\lambda)$ that changes
+linearly with wavelength: $g_0$ is the gain at \SI{600}{\nano\meter}, the center of the
+working range, and $g_1$ is its change from there to either end of the range, 420 or
+\SI{780}{\nano\meter}. The second term, $h\,A_\mathrm{dev}^2$, raises the gain as
+absorbance grows. The three coefficients are fitted by least squares over every
+wavelength of the nine calibration samples at once, giving $g_0 = 2.32$, $g_1 = -1.36$
+and $h = 1.94$. Fig.~\ref{fig:response}a compares $g(\lambda)$ with the gain of the
+per-wavelength fit in Table~\ref{tab:results}, which is noisy and swings from about 8 in
+the blue to slightly below zero above \SI{700}{\nano\meter}; the straight line keeps only
+its trend.
+
+In Fig.~\ref{fig:response}b, where each point is one calibration sample at one
+wavelength, the points lie well above the identity line, increasingly so as absorbance
+grows: the reference reads 2.1 times SpecToGo's value for reference absorbances below 0.5
+and 4.9 times above 2. No single gain can follow this growth. The curves show
+Eq.~\eqref{eq:response} at each wavelength.
+
+The model has no offset. Away from the bands, SpecToGo reads slightly negative before any
+correction, by 0.06 to 0.09 above \SI{650}{\nano\meter} for two of the validation dyes,
+rhodamine B and Congo red, by an amount that changes from sample to sample and that
+neither lamp drift nor cuvette repositioning explains (Section~\ref{sec:instrument}). A
+plausible cause, not tested here, is fluorescence: the sample is illuminated with white
+light and the light is dispersed only after the cuvette, so any emission from the sample
+adds to $I$; rhodamine B is strongly fluorescent and Congo red weakly so. We set negative
+outputs to zero, which removes only the visible part of this artifact. The wavelength
+range, the window of a second-order Savitzky--Golay filter \cite{savitzky_smoothing_1964}
+applied to SpecToGo's spectra only, and the use of clipping were chosen by leave-one-out
+cross-validation within the calibration set, which selected
+\SIrange{420}{780}{\nano\meter}, a \SI{25}{\nano\meter} window and clipping for every
+model.
+
+The quadratic term was added after the validation dyes had been scored with the linear
+term alone; Table~\ref{tab:results} gives the result without it ($h = 0$). For comparison,
+the table also lists a scalar gain; the slope-and-bias correction
+\cite{workman_review_2018}, a constant gain and offset; low-degree cases of the expansions
+in \cite{riverarivera_lowcost_nodate}, with gain and offset each a polynomial of degree 1,
+2 or 3 in wavelength; and an independent gain and offset at each of the 361 wavelengths,
+as in direct standardization \cite{wang_multivariate_1991}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.84\columnwidth]{fig2_response_function.png}
+\caption{(a) Gain $g(\lambda)$ of Eq.~\eqref{eq:response} fitted to the calibration set
+(solid) and gain of the per-wavelength fit of Table~\ref{tab:results} (dashed). (b)
+Reference against SpecToGo absorbance for the nine calibration samples at four
+wavelengths, with Eq.~\eqref{eq:response} at each wavelength (curves) and the identity
+line (dotted).}
+\label{fig:response}
+\end{figure}
+\section{Results and Discussion}
+
+Without correction, SpecToGo already places the absorption bands close to those of the
+reference (Fig.~\ref{fig:test}): their maxima lie $-6$, $-2$ and $-13$~nm from the
+reference for methylene blue, rhodamine B and Congo red, respectively, and $-5$, 0 and
+$-9$~nm after correction. What differs is the height. Uncorrected, the maxima read 0.24,
+0.44 and 0.31, against 0.51, 1.58 and 1.15 on the reference, and the median ratio
+$A_\mathrm{ref}/A_\mathrm{dev}$ is 2.3 for reference absorbances below 0.5 and 3.9 from 0.5
+to 1.6, so the compression grows with absorbance. Eq.~\eqref{eq:response} reduces the mean
+RMSE from 0.315 to 0.072 and raises the pooled $R^2$ from 0.17 to 0.96
+(Table~\ref{tab:results}).
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\columnwidth]{fig4_test_validation.png}
+\caption{The three validation dyes as measured by SpecToGo, uncorrected (orange solid line)
+and corrected with Eq.~\eqref{eq:response} (blue solid line), and as recorded by the
+reference instrument (gray dashed line). Each panel gives the RMSE before and after
+correction. Bottom right, the three solutions, from left to right methylene blue,
+rhodamine B and Congo red.}
+\label{fig:test}
+\end{figure}
+
+\begin{table}[!h]
+\centering
+\caption{RMSE for Methylene Blue (MB), Rhodamine B (RhB) and Congo Red (CR), Pooled $R^2$ and Number of Fitted Coefficients ($N_c$)}
+\label{tab:results}
+\renewcommand{\arraystretch}{1.1}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrccccc@{}}
+\toprule
+& & \multicolumn{4}{c}{RMSE} & \\
+\cmidrule(lr){3-6}
+Correction & $N_c$ & MB & RhB & CR & Mean & $R^2$ \\
+\midrule
+None & 0 & 0.116 & 0.389 & 0.440 & 0.315 & 0.167 \\
+Scalar gain & 1 & 0.103 & 0.064 & 0.133 & 0.100 & 0.924 \\
+Gain + offset \cite{workman_review_2018} & 2 & 0.104 & 0.064 & 0.132 & 0.100 & 0.925 \\
+Linear term only & 2 & 0.083 & 0.065 & 0.096 & 0.081 & 0.953 \\
+\textbf{Eq.~\eqref{eq:response}} & \textbf{3} & \textbf{0.046} & \textbf{0.061} & \textbf{0.108} & \textbf{0.072} & \textbf{0.959} \\
+Linear gain + offset & 4 & 0.078 & 0.067 & 0.101 & 0.082 & 0.952 \\
+Degree 2 & 6 & 0.127 & 0.115 & 0.120 & 0.120 & 0.899 \\
+Degree 3 & 8 & 0.126 & 0.163 & 0.156 & 0.148 & 0.845 \\
+Per wavelength & 722 & 0.129 & 0.234 & 0.183 & 0.182 & 0.756 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Corrections with few coefficients transfer better than those with many (Table~\ref{tab:results}). The corrections with one to
+four coefficients reach mean RMSEs of 0.072 to 0.100, and Eq.~\eqref{eq:response} gives
+the lowest error and the highest $R^2$ of all. The differences among them are small,
+however, compared with the spread between dyes, and on Congo red the linear term alone
+does better (0.096 against 0.108). Corrections with six or more coefficients do worse, and
+the per-wavelength fit, whose gains are noisy (Fig.~\ref{fig:response}a), does worst of all
+(RMSE 0.182, $R^2$ 0.76).
+
+The quadratic term follows only part of the growth of the compression. The median
+relative error of the corrected readings is \SI{4}{\percent} for reference absorbances
+below 0.5, and \SI{12}{\percent} and \SI{9}{\percent} low from 0.5 to 1 and from 1 to
+1.6, so the bands of rhodamine B and Congo red remain 6 to \SI{9}{\percent} low at their
+maxima. The compression at low absorbance is consistent with the tone curve, and its
+growth with stray light, against which the enclosure has neither baffles nor an
+order-sorting filter \cite{zong_simple_2006}. The shifts of the band maxima combine errors
+of the wavelength axis with the band distortion caused by the finite bandwidth. Aligning
+the corrected maxima with the reference lowers the mean RMSE only from 0.072 to 0.065, so
+most of the remaining error lies in the band amplitudes rather than in their positions.
+Without an order-sorting filter, second-order light from 380--\SI{390}{\nano\meter} also
+reaches the first order near 760--\SI{780}{\nano\meter}, and above \SI{700}{\nano\meter}
+the grating operates outside its specified range.
+
+The correction is meant for instruments that, like this one, are read through processed
+camera output. Where the raw sensor output is accessible, reading it with dark-frame
+subtraction removes the tone curve \cite{burggraaff_standardized_2019} and is the direct
+alternative; baffles, an order-sorting filter and a source with more blue output would
+then address the compression that remains.
+
+\section{Conclusion}
+
+At a fraction of the cost of a benchtop spectrophotometer, SpecToGo reproduces its band
+positions and shapes, and three coefficients fitted on nine calibration samples bring its
+absorbance readings close to the reference scale: on three dyes not used in the fit, the
+mean RMSE falls from 0.32 to 0.07. Because the form of the correction follows from how the camera
+records light, the same form can be refitted for other camera-based instruments read
+through processed output, which remains to be tested; here, corrections with many more
+coefficients did not carry over to new chemistry. Field tests are the next step.
+
+\section*{Acknowledgment}
+The authors used Claude (Anthropic) for language editing of the manuscript and take full
+responsibility for its content.
+
+\section*{Data and Code Availability}
+The 3D enclosure designs and the instrument firmware of this letter are available as
+supplementary material at \url{https://gitlab.com/fablab-ulb/projects/cuban-water-lab/monospectro} under the MIT
+License.
+
+\bibliographystyle{IEEEtran}
+\bibliography{biblio}
+
+\end{document}

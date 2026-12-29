@@ -1,0 +1,14 @@
+claim_id,location,claim_type,claim_summary,evidence_ids,support_level,alignment_issue,limitation,requested_action
+CL01,Abstract:s4,mechanistic,River-driven estuarine circulation not tide renews the bay,FIG3;TAB4-C7;PRISM,supported,none,Single forcing year,
+CL02,Abstract:s4,primary_outcome,Dry-season ensemble age 7.8 d (5.6-10.4),TAB3;FIG4,supported,none,Conditional on model buoyancy,
+CL03,Abstract:s5,primary_outcome,Heat flux moves age as much as all nine inputs,FIG6;TAB4,partly_supported,magnitude,5.3 d stated but 10.7-5.5=5.2 and 4.8 d over 128 members,Use one defined spread and quote both numbers
+CL04,Abstract:s6,primary_outcome,All 704 members saltier at surface than Dec 2002 survey,TAB6;FIG7,supported,none,Open-boundary salinity 36 not checked against survey,Report offshore salinity or bound boundary effect
+CL05,Abstract:s6,primary_outcome,Weather drains and rain close at most a third of the gap,TAB6;protocol_2002,partly_supported,uncertainty,Closure from ensemble median; from paired central member 0.24 below 0.25,State reference and paired value
+CL06,Abstract:s7,causal,Even 8x inventory reproduces neither salinity nor stratification so not a simple discharge shortfall,TAB7,partly_supported,other,Reach criterion not stated; 31.84 vs 31.25 may lie in station spread,State registered criterion; soften causal reading
+CL07,Results:4.4,primary_outcome,Four quantities that measure buoyancy deviate the same way,TAB6;FIG1;FIG7,partly_supported,scope,Current speed is not a buoyancy measure and observed speeds are depth-uniform,Call it three buoyancy measures plus currents
+CL08,Discussion:5.1,mechanistic,Vertical mixing cause not tested,PSAL-H2,unsupported,selective_reporting,Registered H2 tests (k-eps 32 levels diffx10) changed surface salinity <=0.04 and are not reported,Report H2 and say only weaker mixing is untested
+CL09,Discussion:5.4,causal,Climatological wind run rules out wind rival,TextS4,unsupported,causal_language,Climatological wind 2/3 as strong and enters heat fluxes,Say makes unlikely
+CL10,Discussion:5.2,primary_outcome,Largest effect at least five times shorter than four months,TextS4;FIG6,partly_supported,magnitude,120/24.4=4.9,Say about five times
+CL11,Discussion:5.4,mechanistic,Heat-flux winter state not supported by Landsat,FIG7d;TAB6,supported,none,Skin vs 1-m mean; noise 2.02 C,
+CL12,Conclusions,generalization,Procedure transferable to other data-poor bays,Disc5.6,supported,none,Ranking specific to bay; stated,
+CL13,Results:S1-profiles,primary_outcome,Nov 2001 profiles: model within +-1 of obs in 22/27,PANX,unsupported,selective_reporting,Registered favourable result absent from manuscript,Report in one sentence
